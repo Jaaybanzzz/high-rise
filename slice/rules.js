@@ -3,8 +3,8 @@
 // Tap a ripe pot: product flies to the room's first station; tap a finished station: it hops to the next.
 // Customers text, agree a price, walk round and knock at the back door.
 // Pure rules: no DOM, no clock reads — `now` is passed in. Every process is fictional: named stations and timers.
-import { TIERS, tierOf } from '../market.js?v=1798549142';
-import { CAST } from './cast.js?v=1798549142';
+import { TIERS, tierOf } from '../market.js?v=1798549463';
+import { CAST } from './cast.js?v=1798549463';
 
 export const DRUGS = [
   { id: 'weed', name: 'Weed', unit: 'bags', fair: 30, growMs: 20_000, baseYield: 3, heat: 1, slots: 12, startPots: 1,
@@ -161,13 +161,17 @@ export function reply(s, chatId, price, now) {
   if (price > top) { c.state = 'refused'; return (c.mood = 'over'); }
   c.state = 'coming'; c.at = now + WALK_MS;
   const greed = (price - f) / (top - f);
-  return (c.mood = greed > 0.55 ? 'greedy' : greed > 0.15 ? 'firm' : 'fair');
+  c.mood = greed > 0.55 ? 'greedy' : greed > 0.15 ? 'firm' : 'fair';
+  if (c.mood === 'fair') count(s, 'fair');
+  return c.mood;
 }
 export function decline(s, chatId) {
   const c = s.chats.find(x => x.id === chatId);
   if (c && c.state === 'asking') c.state = 'declined';
 }
 const roomFor = (s, drug) => s.rooms.find(r => r.drug === drug);
+// running totals the goals read (goals.js); older saves start counting from zero
+export const count = (s, k, n = 1) => { s.st ??= {}; s.st[k] = (s.st[k] ?? 0) + n; };
 
 // Tap the back door: hand over the bags if that drug's stash covers it.
 export function answerDoor(s, now) {
@@ -178,6 +182,7 @@ export function answerDoor(s, now) {
   const r = roomFor(s, d.drug), dr = drugOf(d.drug);
   if (r.stash < d.qty) return 'short';
   r.stash -= d.qty; s.cash += d.qty * d.price; s.sold += d.qty;
+  count(s, 'earned', d.qty * d.price); count(s, 'sold_' + d.drug, d.qty);
   s.heat = Math.min(100, s.heat + dr.heat * (d.qty * 0.6 + Math.max(0, d.price - dr.fair) / dr.fair * 24));
   const c = s.chats.find(x => x.id === d.chat); if (c) c.state = 'done';
   s.door = null;

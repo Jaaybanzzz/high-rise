@@ -1,7 +1,8 @@
 // High Rise slice — screen only. Rules live in rules.js, the block regulars in cast.js.
-import * as R from './rules.js?v=1798549142';
-import { CAST, greeting, pick } from './cast.js?v=1798549142';
-import { play, knock, muted, setMuted } from './sfx.js?v=1798549142';
+import * as R from './rules.js?v=1798549463';
+import { CAST, greeting, pick } from './cast.js?v=1798549463';
+import { play, knock, muted, setMuted } from './sfx.js?v=1798549463';
+import * as G from './goals.js?v=1798549463';
 
 const KEY = 'highrise.slice.v2', OLD_KEY = 'highrise.slice.v1';
 const $ = (q) => document.querySelector(q);
@@ -400,6 +401,33 @@ function renderChats() {
   box.appendChild(deal);
 }
 
+// ---------- goals: claim XP, level up, pick a reward ----------
+let goalKey = '';
+function drawGoals() {
+  const now = Date.now(), lvl = G.lvlOf(S), need = G.xpNeed(lvl), xp = S.xp ?? 0, list = G.board(S), perks = S.perks ?? 0;
+  const key = JSON.stringify([lvl, xp, perks, list.map(g => [g.id, g.at]), S.rooms.map(r => R.isOpen(r, now))]);
+  if (key === goalKey) return; goalKey = key;
+  const ch = perks ? G.perkChoices(S, now) : [];
+  $('#gbody').innerHTML = `<div class="glvl"><b>Level ${lvl}</b><i><u style="width:${Math.min(100, xp / need * 100)}%"></u></i><small>${xp} / ${need} XP</small></div>
+    ${perks ? `<div class="perk"><b>⭐ Level up! Pick a reward${perks > 1 ? ` (${perks} to pick)` : ''}</b><div class="pick">${ch.map((c, i) =>
+      `<button type="button" data-i="${i}">${c.kind === 'cash' ? `💵 ${money(c.n)}<small>cash for upgrades</small>` : `🛍️ ${c.n} bags<small>free ${c.drug} to sell</small>`}</button>`).join('')}</div></div>` : ''}
+    ${list.map(g => `<div class="goal ${g.ready ? 'ready' : ''}"><div><b>${g.text}</b><i><u style="width:${g.at / g.need * 100}%"></u></i>
+      <small>${g.need >= 1000 ? `${money(g.at)} / ${money(g.need)}` : `${g.at} / ${g.need}`}</small></div>
+      <button type="button" data-g="${g.id}" ${g.ready ? '' : 'disabled'}>${g.ready ? 'Claim' : ''}<small>+${g.xp} XP</small></button></div>`).join('')}`;
+  $('#gbody').querySelectorAll('[data-g]').forEach(bt => bt.addEventListener('click', () => {
+    const ups = G.claim(S, bt.dataset.g); play('coins'); pop(bt, `+${goalXp(bt)} XP`); save(); goalKey = '';
+    if (ups) { play('up', { at: 0.2 }); burst(bt); toast(`⭐ Level ${G.lvlOf(S)}! Pick your reward.`); }
+  }));
+  $('#gbody').querySelectorAll('[data-i]').forEach(bt => bt.addEventListener('click', () => {
+    const got = G.takePerk(S, ch[+bt.dataset.i], Date.now()); if (!got) return;
+    play(got.kind === 'cash' ? 'coins' : 'bag'); toast(got.kind === 'cash' ? `💵 +${money(got.n)}` : `🛍️ +${got.n} bags of ${got.drug} in the stash`); save(); goalKey = '';
+  }));
+}
+const goalXp = (bt) => bt.querySelector('small').textContent.replace(/\D/g, '');
+$('#goalBtn').addEventListener('click', () => { $('#goals').hidden = false; goalKey = ''; drawGoals(); play('paper'); });
+$('#goalsClose').addEventListener('click', () => { $('#goals').hidden = true; play('back'); });
+$('#goals').addEventListener('click', (e) => { if (e.target.id === 'goals') $('#goals').hidden = true; });
+
 // ---------- heat: watched, raided, sealed ----------
 $('#alertPay').addEventListener('click', () => {
   const now = Date.now();
@@ -453,6 +481,8 @@ function nextStep(now) {
   }
   if (learning && S.chats.some(c => c.state === 'coming')) return { text: 'A buyer is walking round to the back door.' };
   const [W, M] = S.rooms;
+  if ((S.perks ?? 0) > 0) return { text: 'You leveled up! Open Goals and pick a reward.', el: $('#goals').hidden && $('#goalBtn') };
+  if (G.board(S).some(g => g.ready)) return { text: 'Goal done! Open Goals to claim your XP.', el: learning && $('#goals').hidden && $('#goalBtn') };
   if (W.pots.length < 3) return { text: `Goal: buy another pot (${money(R.newPotCost(W))}). Each one costs more.`, el: learning && S.cash >= R.newPotCost(W) && document.querySelector('.room.on .pot.locked .hit') };
   if (!W.worker) return { text: `Goal: hire a worker for the weed room (${money(R.hireCost(W))}).` };
   if (!R.isOpen(M, now)) return { text: 'Goal: fix up the shroom room. Open the map.' };
@@ -534,6 +564,10 @@ function frame() {
   $('#doorsay').textContent = R.isSealed(S, now) ? 'Police tape across the back door.' : d ? `${first(d.buyer)} wants ${d.qty} bags of ${d.drug} for ${money(d.qty * d.price)}. Tap them to serve.`
     : S.chats.some(c => c.state === 'coming') ? 'Someone is on the way round…' : "Back door. Nobody's here.";
 
+  const ready = G.board(S).filter(g => g.ready).length + (S.perks ?? 0);
+  $('#gbadge').hidden = !ready; $('#gbadge').textContent = ready; $('#goalBtn').classList.toggle('ring', ready > 0 && $('#goals').hidden);
+  $('#lvlTag').textContent = `LV ${G.lvlOf(S)}`;
+  if (!$('#goals').hidden) drawGoals();
   const asks = S.chats.filter(c => c.state === 'asking').length;
   $('#badge').hidden = !asks; $('#badge').textContent = asks;
   $('#phoneBtn').classList.toggle('ring', asks > 0 && $('#phone').hidden);

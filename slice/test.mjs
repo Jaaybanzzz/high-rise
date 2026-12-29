@@ -127,3 +127,22 @@ console.log('slice checks passed');
   assert.ok(p1 === 120 && p2 > p1 && R.newPotCost(r) > p2, `pot prices climb: ${p1}, ${p2}, ${R.newPotCost(r)}`);
   console.log('pot prices:', p1, p2, R.newPotCost(r));
 }
+{ // goals: the board shows three, a finished one claims once for XP, levels owe a reward you pick
+  const G = await import('./goals.js');
+  const s = R.newState(0);
+  let b = G.board(s); assert.equal(b.length, 3); assert.equal(b[0].id, 'sell1'); assert.ok(!b[0].ready);
+  assert.equal(G.claim(s, 'sell1'), 0, 'unfinished goal claims nothing'); assert.equal(s.xp ?? 0, 0);
+  s.sold = 1; assert.ok(G.board(s)[0].ready);
+  G.claim(s, 'sell1'); assert.equal(s.xp, 20); assert.equal(G.claim(s, 'sell1'), 0, 'claims once');
+  assert.ok(!G.board(s).some(g => g.id === 'sell1'), 'claimed goal leaves the board');
+  s.xp = 95; s.st = { fair: 3 }; const ups = G.claim(s, 'fair3');
+  assert.equal(ups, 1); assert.equal(s.lvl, 2); assert.equal(s.xp, 25); assert.equal(s.perks, 1);
+  const ch = G.perkChoices(s, 0); assert.ok(ch.some(c => c.kind === 'cash') && ch.some(c => c.kind === 'bags' && c.drug === 'weed'));
+  assert.ok(!ch.some(c => c.drug === 'shrooms'), 'no bags of a drug whose room is still wrecked');
+  const before = s.rooms[0].stash, got = G.takePerk(s, { kind: 'bags', drug: 'weed' }, 0);
+  assert.equal(s.rooms[0].stash, before + got.n); assert.equal(s.perks, 0); assert.equal(G.takePerk(s, { kind: 'cash' }, 0), false, 'no reward owed');
+  // past the hand-written path the ladders never run out
+  s.goals = ['sell1', 'pot2', 'fair3', 'potlv', 'sold25', 'machlv', 'hire1', 'earn1k', 'pot4', 'shroom', 'shsold', 'hire2', 'potlv5', 'sell#1', 'sell#2'];
+  b = G.board(s); assert.deepEqual(b.map(g => g.id), ['sell#3', 'earn#1', 'fair#1']); assert.equal(b[0].need, 400);
+  console.log('goal checks passed');
+}

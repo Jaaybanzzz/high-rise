@@ -14,13 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="High Rise">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Sedgwick+Ave+Display&display=swap">
-<link rel="stylesheet" href="style.css?v=1798549142">
+<link rel="stylesheet" href="style.css?v=1798549463">
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="pill cash"><small>CASH</small><b id="cash">$0</b></div>
     <div class="pill heat"><small>HEAT</small><i><u id="heat"></u><em></em></i></div>
+    <button id="goalBtn" type="button" aria-label="Goals">⭐<small id="lvlTag">LV 1</small><span id="gbadge" hidden>0</span></button>
     <button id="phoneBtn" type="button" aria-label="Phone">📱<small>TEXTS</small><span id="badge" hidden>0</span></button>
     <button id="toDoor" type="button" hidden>🚪 Someone's knocking</button>
     <button id="mapBtn" type="button" aria-label="Floor plan">🗺️<small>MAP</small></button>
@@ -45,9 +46,10 @@
     </div>
   </div>
   <div id="map" hidden><div class="mapcard"><div class="mhead"><b>TRAP HOUSE</b><small>Tap a room to go there</small><button id="sndBtn" type="button"></button></div><div id="plan"></div><div class="mfoot"><small>Test build · 29 Dec 2026</small><button id="resetBtn" type="button">New game</button></div></div></div>
+  <div id="goals" hidden><div class="mapcard gcard"><div class="mhead"><b>GOALS</b><button id="goalsClose" type="button" aria-label="Close goals">✕</button></div><div id="gbody"></div></div></div>
   <div id="toast" aria-live="polite"></div>
   <div id="coach" hidden></div><div id="arrow" hidden>👇</div>
 </div>
-<script type="module" src="main.js?v=1798549142"></script>
+<script type="module" src="main.js?v=1798549463"></script>
 </body>
 </html>

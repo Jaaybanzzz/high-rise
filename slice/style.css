@@ -346,3 +346,31 @@ button.chat { width: 100%; border: 0; background: #16161a; border-radius: 14px; 
 .thread { display: flex; flex-direction: column; gap: 6px; }
 .thread .bub.me { align-self: flex-end; }
 .dfoot .send:only-child { grid-column: 1 / -1; }
+/* goals: a button in the bar, and a card like the map's */
+#goalBtn { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 54px; color: #e8e6e1; border-radius: 10px; font-size: 20px; cursor: pointer;
+  background: #211b28; border: 2px solid #ffc531; box-shadow: 0 3px 0 #0a080c; }
+#goalBtn small { font-size: 8px; letter-spacing: .1em; color: #e8e6e1; font-weight: 800; }
+#goalBtn.ring { animation: knock .8s ease-in-out infinite; }
+#gbadge { position: absolute; top: -7px; right: -7px; background: #d93a2f; color: #fff; border-radius: 10px; font-size: 12px; font-weight: 700; padding: 0 6px; }
+#goals { position: fixed; inset: 0; z-index: 9; background: #000a; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+.gcard { width: min(440px, 100%); max-height: 100%; overflow-y: auto; }
+.gcard .mhead { align-items: center; }
+#goalsClose { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a3d44; background: #1b1c1f; color: #e8e6e1; font-size: 15px; cursor: pointer; }
+.glvl, .goal { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: #1b1c1f; margin-bottom: 8px; }
+.glvl b { font: 22px/1 'Sedgwick Ave Display', 'Permanent Marker', cursive; color: #ffc531; }
+.glvl i, .goal i { display: block; height: 8px; border-radius: 4px; background: #2a2c31; overflow: hidden; }
+.glvl u, .goal u { display: block; height: 100%; background: linear-gradient(90deg, #ffc531, #ffdf6b); }
+.goal u { background: linear-gradient(90deg, #6fd06a, #b6ff3b); }
+.glvl small, .goal small { font-size: 11px; color: #9a9da3; }
+.goal { grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.goal > div { display: grid; gap: 4px; } .goal b { font-size: 14px; }
+.goal button { min-width: 74px; height: 46px; border-radius: 12px; border: 1px solid #3a3d44; background: #141416; color: #8a8d93; font-weight: 800; display: grid; place-content: center; gap: 1px; }
+.goal button small { color: inherit; font-size: 11px; }
+.goal.ready { box-shadow: inset 0 0 0 2px #b6ff3b; }
+.goal.ready button { background: #b6ff3b; border: 2px solid #0a080c; color: #121014; font-size: 15px; cursor: pointer; animation: knock 1s ease-in-out infinite; }
+.perk { padding: 12px; border-radius: 12px; background: #2b2410; box-shadow: inset 0 0 0 2px #ffc531; margin-bottom: 8px; }
+.perk > b { display: block; margin-bottom: 8px; }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.pick button { padding: 10px 6px; border-radius: 12px; border: 2px solid #0a080c; background: #ffc531; color: #121014; font-weight: 800; font-size: 16px; cursor: pointer; display: grid; gap: 2px; }
+.pick button small { font-size: 11px; font-weight: 600; }

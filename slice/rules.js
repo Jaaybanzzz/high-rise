@@ -7,10 +7,10 @@ import { TIERS, tierOf } from '../market.js';
 import { CAST } from './cast.js';
 
 export const DRUGS = [
-  { id: 'weed', name: 'Weed', unit: 'bags', fair: 30, growMs: 20_000, baseYield: 3, heat: 1, slots: 12, startPots: 4,
+  { id: 'weed', name: 'Weed', unit: 'bags', fair: 30, growMs: 20_000, baseYield: 3, heat: 1, slots: 12, startPots: 1,
     stations: [{ id: 'dryer', name: 'Dryer', ms: 6_000, verb: 'drying' }, { id: 'trimmer', name: 'Trimmer', ms: 5_000, verb: 'trimming' },
                { id: 'packer', name: 'Packer', ms: 4_000, verb: 'packing' }] },
-  { id: 'shrooms', name: 'Shroom', unit: 'bags', fair: 55, growMs: 30_000, baseYield: 2, heat: 1.5, slots: 12, startPots: 3,
+  { id: 'shrooms', name: 'Shroom', unit: 'bags', fair: 55, growMs: 30_000, baseYield: 2, heat: 1.5, slots: 12, startPots: 1,
     stations: [{ id: 'dehydrator', name: 'Dehydrator', ms: 8_000, verb: 'drying' }, { id: 'sorter', name: 'Sorter', ms: 6_000, verb: 'sorting' },
                { id: 'bagger', name: 'Bagger', ms: 5_000, verb: 'bagging' }],
     pieces: [{ id: 'door', name: 'Kicked-in door', cost: 150, ms: 15_000 }, { id: 'floor', name: 'Rotten floor', cost: 200, ms: 15_000 },

@@ -70,7 +70,7 @@ assert.equal(s.cash - cash, c.qty * fair); assert.ok(s.heat > 0);
   h.heat = 100; R.tick(h, 1); const until = h.watch;
   R.tick(h, until); assert.equal(h.raids, 1, 'ignored watch ends in a raid');
   assert.equal(H.stash, 0, 'bags seized'); assert.equal(H.machines[1].out, 0, 'stock in the line seized');
-  assert.equal(h.chats[0].state, 'raided'); assert.equal(H.pots.length, 4, 'gear kept');
+  assert.equal(h.chats[0].state, 'raided'); assert.equal(H.pots.length, 1, 'gear kept');
   assert.ok(R.isSealed(h, until + 1)); assert.equal(R.harvest(h, 0, 0, until + R.growMs(H, 1) / 2), 0, 'no harvest while sealed');
   h.door = { drug: 'weed', qty: 1, price: 30 }; assert.equal(R.answerDoor(h, until + 2), 'sealed'); h.door = null;
   R.tick(h, until + 60_000); assert.equal(H.pots[0].at, until + 60_000, 'nothing grows behind the tape');
@@ -119,3 +119,11 @@ assert.equal(s.cash - cash, c.qty * fair); assert.ok(s.heat > 0);
   assert.equal(n.chats.length, 0, 'old buyers dropped'); assert.ok(!R.isOpen(n.rooms[1], 1000));
   assert.equal(R.upgrade({ v: 0 }, 0), null); }
 console.log('slice checks passed');
+{ // a new game starts with one pot, and each extra pot costs more than the last
+  const s = R.newState(0), r = s.rooms[0];
+  assert.equal(r.pots.length, 1, 'one pot to start');
+  const p1 = R.newPotCost(r); s.cash = 1e6; R.buyPot(s, 0, 0);
+  const p2 = R.newPotCost(r); R.buyPot(s, 0, 0);
+  assert.ok(p1 === 120 && p2 > p1 && R.newPotCost(r) > p2, `pot prices climb: ${p1}, ${p2}, ${R.newPotCost(r)}`);
+  console.log('pot prices:', p1, p2, R.newPotCost(r));
+}

@@ -439,6 +439,7 @@ function nextStep(now) {
   }
   if (learning && S.chats.some(c => c.state === 'coming')) return { text: 'A buyer is walking round to the back door.' };
   const [W, M] = S.rooms;
+  if (W.pots.length < 3) return { text: `Goal: buy another pot (${money(R.newPotCost(W))}). Each one costs more.`, el: learning && S.cash >= R.newPotCost(W) && document.querySelector('.room.on .pot.locked .hit') };
   if (!W.worker) return { text: `Goal: hire a worker for the weed room (${money(R.hireCost(W))}).` };
   if (!R.isOpen(M, now)) return { text: 'Goal: fix up the shroom room. Open the map.' };
   if (!M.worker) return { text: `Goal: hire a worker for the shroom room (${money(R.hireCost(M))}).` };

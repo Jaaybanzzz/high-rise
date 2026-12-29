@@ -8,7 +8,7 @@
 //
 // Heat is made ONLY here. Growing is numbers; selling is people, and people talk.
 import { UNIT_PRICE, BASE_Q, strainById, rnd, stockUnits, stockQuality, takeStock,
-  totalUnits, sealed, sealLeft, levelYield, STATIONS, getFloor } from './game.js';
+  totalUnits, sealed, sealLeft, levelYield, STATIONS, getFloor } from './game.js?v=1798549142';
 
 // ---------------------------------------------------------------- buyer tiers
 // Reputation admits you to a tier. Higher tiers pay more, move more, and are far louder.

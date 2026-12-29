@@ -3,8 +3,8 @@
 // Tap a ripe pot: product flies to the room's first station; tap a finished station: it hops to the next.
 // Customers text, agree a price, walk round and knock at the back door.
 // Pure rules: no DOM, no clock reads — `now` is passed in. Every process is fictional: named stations and timers.
-import { TIERS, tierOf } from '../market.js';
-import { CAST } from './cast.js';
+import { TIERS, tierOf } from '../market.js?v=1798549142';
+import { CAST } from './cast.js?v=1798549142';
 
 export const DRUGS = [
   { id: 'weed', name: 'Weed', unit: 'bags', fair: 30, growMs: 20_000, baseYield: 3, heat: 1, slots: 12, startPots: 1,

@@ -338,3 +338,11 @@ button.chat { width: 100%; border: 0; background: #16161a; border-radius: 14px; 
 #map { padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
 #phone { max-height: calc(100% - env(safe-area-inset-top)); }
 @media (orientation: landscape) and (max-height: 560px) { #coach { left: calc(12px + env(safe-area-inset-left)); } }
+/* product in a zip bag, and real bills, instead of plain squares */
+.fly.bag { width: 18px; height: 22px; border-radius: 0; background: url(art/t-bag-weed.png) center / contain no-repeat; box-shadow: none; }
+.fly.bag.shrooms { background-image: url(art/t-bag-shrooms.png); }
+.fly.money { width: 24px; height: 13px; border-radius: 0; background: url(art/t-cash.png) center / contain no-repeat; box-shadow: none; }
+/* an answered deal: their ask, your price on the right, their answer, then one wide button */
+.thread { display: flex; flex-direction: column; gap: 6px; }
+.thread .bub.me { align-self: flex-end; }
+.dfoot .send:only-child { grid-column: 1 / -1; }

@@ -1,7 +1,7 @@
 // High Rise slice — screen only. Rules live in rules.js, the block regulars in cast.js.
-import * as R from './rules.js';
-import { CAST, greeting } from './cast.js';
-import { play, knock, muted, setMuted } from './sfx.js';
+import * as R from './rules.js?v=1798549142';
+import { CAST, greeting, pick } from './cast.js?v=1798549142';
+import { play, knock, muted, setMuted } from './sfx.js?v=1798549142';
 
 const KEY = 'highrise.slice.v2', OLD_KEY = 'highrise.slice.v1';
 const $ = (q) => document.querySelector(q);
@@ -133,7 +133,7 @@ function drawWorker(r, ri, v, now) {
   if (t.t !== v.wkT) {   // the product moves when they get there, not when they set off
     const fresh = v.wkT !== -1 && now - t.t < 3_000; v.wkT = t.t;
     if (fresh && t.kind === 'harvest') setTimeout(() => ride(v, v.pots[t.i].el, t.n, FLY[r.drug]), walkMs);
-    if (fresh && t.kind === 'pass') setTimeout(() => fly(v.mach[t.i].el, t.i + 1 < v.mach.length ? v.mach[t.i + 1].el : v.crate, t.n, t.i === v.mach.length - 1 ? 'bag' : FLY[r.drug]), walkMs);
+    if (fresh && t.kind === 'pass') setTimeout(() => fly(v.mach[t.i].el, t.i + 1 < v.mach.length ? v.mach[t.i + 1].el : v.crate, t.n, t.i === v.mach.length - 1 ? 'bag ' + r.drug : FLY[r.drug]), walkMs);
   }
 }
 function buildRoom(ri) {
@@ -230,7 +230,7 @@ function serve() {
   const d = S.door, r = R.answerDoor(S, Date.now());
   if (r === 'sold') {
     const who = guys.get(d.chat) ?? $('#door');      // bags go out the door to them, cash comes back
-    fly($('#door'), who, d.qty, 'bag');
+    fly($('#door'), who, d.qty, 'bag ' + d.drug);
     setTimeout(() => { fly(who, $('#cash'), 6, 'money', () => { burst($('#cash')); buzz([25, 40, 25]); play('coins'); }); pop(who, `+${money(d.qty * d.price)}`); }, 300);
     shake($('#strip')); buzz(20); play('latch'); play('bag', { at: 0.1 });
     save();
@@ -248,7 +248,7 @@ function tapMachine(ri, i) {
   if (R.isSealed(S, now)) return toast('Sealed by the police.');
   if (m.out) {
     const n = R.pass(S, ri, i, now);
-    if (n) { fly(v.mach[i].el, last ? v.crate : v.mach[i + 1].el, n, last ? 'bag' : FLY[r.drug]); pop(v.mach[i].el, `+${n}`); buzz(10); play(last ? 'bag' : 'latch', { vol: 0.7 }); save(); }
+    if (n) { fly(v.mach[i].el, last ? v.crate : v.mach[i + 1].el, n, last ? 'bag ' + r.drug : FLY[r.drug]); pop(v.mach[i].el, `+${n}`); buzz(10); play(last ? 'bag' : 'latch', { vol: 0.7 }); save(); }
     return;
   }
   if (m.job) return toast(`Still ${d.stations[i].verb}…`);
@@ -329,14 +329,14 @@ go(here);
 
 // ---------- phone ----------
 $('#phoneBtn').addEventListener('click', () => { $('#phone').hidden = false; chatKey = ''; });
-$('#phoneClose').addEventListener('click', () => { $('#phone').hidden = true; openChat = null; });
-let chatKey = '', openChat = null, typed = '';
-// The phone only holds texts still waiting on you: once a price is sent the text is gone and the answer shows as a toast.
+$('#phoneClose').addEventListener('click', () => { $('#phone').hidden = true; openChat = null; sent = null; chatKey = ''; });
+let chatKey = '', openChat = null, typed = '', sent = null;   // sent: the deal just answered, shown until closed
+// The phone only holds texts still waiting on you. Once a price is sent, their answer shows under their ask until you close it.
 // A deal is typed on a number pad against the buyer's price range, Schedule I style; over the top of the range they refuse.
 function renderChats() {
   const asking = S.chats.filter(c => c.state === 'asking');
-  if (openChat && !asking.some(c => c.id === openChat)) openChat = null;
-  const key = openChat ? `deal${openChat}|${typed}` : asking.map(c => c.id).join();
+  if (openChat && !asking.some(c => c.id === openChat) && sent?.id !== openChat) openChat = null;
+  const key = openChat ? `deal${openChat}|${typed}|${sent?.id === openChat}` : asking.map(c => c.id).join();
   if (key === chatKey) return; chatKey = key;
   const box = $('#chats'); box.innerHTML = '';
   if (!openChat) {
@@ -345,11 +345,26 @@ function renderChats() {
       const b = buyer(c.buyer); if (!b) continue;
       const row = document.createElement('button'); row.type = 'button'; row.className = 'chat';
       row.innerHTML = `<img src="art/mug-${b.id}.png" alt=""><div class="msgs"><div class="who">${b.name}</div>
-        <div class="bub">${greeting(b.id, c.qty, `bags of ${c.drug}`)}</div></div>`;
+        <div class="bub">${greeting(b.id, c.qty, `bags of ${c.drug}`, c.id)}</div></div>`;
       row.addEventListener('click', () => { openChat = c.id; typed = ''; });
       box.appendChild(row);
     }
     return;
+  }
+  if (sent?.id === openChat) {   // the deal is done: their ask, your price, their answer, one under the other
+    const c = S.chats.find(x => x.id === openChat), b = buyer(c.buyer), went = sent.mood !== 'over';
+    const done = document.createElement('div'); done.className = 'deal';
+    done.innerHTML = `<div class="dhead"><button type="button" class="back" aria-label="Back to texts">‹</button><img src="art/mug-${b.id}.png" alt="">
+        <div><b>${b.name}</b><small>${c.qty} bags of ${c.drug}</small></div></div>
+      <div class="thread"><div class="bub">${greeting(b.id, c.qty, `bags of ${c.drug}`, c.id)}</div>
+        <div class="bub me">${money(sent.price)} for ${c.qty}</div>
+        <div class="bub">${pick(b.says?.[sent.mood], c.id) ?? '…'}</div>
+        <p class="bub sys">${went ? '🚶 On the way round the back.' : 'They walked.'}</p></div>
+      <div class="dfoot"><button type="button" class="send">${went ? 'Go to the back door' : 'Back to texts'}</button></div>`;
+    const close = () => { play('back'); sent = null; openChat = null; chatKey = ''; };
+    done.querySelector('.back').addEventListener('click', close);
+    done.querySelector('.send').addEventListener('click', () => { close(); if (went) { $('#phone').hidden = true; go('door'); } });
+    box.appendChild(done); return;
   }
   const c = asking.find(x => x.id === openChat), b = buyer(c.buyer), d = R.drugOf(c.drug);
   // you type the whole price for the order; the rules still think per bag
@@ -359,7 +374,7 @@ function renderChats() {
   const verdict = !price ? '' : price > hi ? 'Too much. They walk.' : price > lo ? 'Pushing it' : price === lo ? 'Fair' : 'Cheap. Easy sale';
   deal.innerHTML = `<div class="dhead"><button type="button" class="back" aria-label="Back to texts">‹</button><img src="art/mug-${b.id}.png" alt="">
       <div><b>${b.name}</b><small>${c.qty} bags of ${c.drug} · you have ${S.rooms.find(r => r.drug === c.drug)?.stash ?? 0}</small></div></div>
-    <div class="thread"><div class="bub">${greeting(b.id, c.qty, `bags of ${c.drug}`)}</div></div>
+    <div class="thread"><div class="bub">${greeting(b.id, c.qty, `bags of ${c.drug}`, c.id)}</div></div>
     <div class="offer"><small>YOUR PRICE</small><div class="screen ${price > hi ? 'bad' : ''}">${money(price)}</div>
       <small>${price ? `${money(price / c.qty)} a bag × ${c.qty}` : 'Type the full price for the order'}</small></div>
     <div class="range"><i style="left:${at(lo)}%;width:${at(hi) - at(lo)}%"></i><em style="left:${at(price)}%"></em></div>
@@ -378,8 +393,7 @@ function renderChats() {
     if (!price) return toast('Type a price first.');
     play('send');
     const mood = R.reply(S, c.id, price / c.qty, Date.now()); save();
-    toast(`${first(b.id)}: “${b.says?.[mood] ?? '…'}”${mood === 'over' ? '' : ' 🚶 On the way round the back.'}`);
-    openChat = null; chatKey = '';
+    sent = { id: c.id, price, mood }; chatKey = '';
   });
   deal.querySelector('.back').addEventListener('click', () => { play('back'); openChat = null; chatKey = ''; });
   deal.querySelector('.pass').addEventListener('click', () => { play('back'); R.decline(S, c.id); save(); openChat = null; chatKey = ''; });
@@ -449,7 +463,7 @@ let coachKey = '';
 function coach(now) {
   const n = nextStep(now), c = $('#coach'), a = $('#arrow'), key = n?.text ?? '';
   if (key !== coachKey) { coachKey = key; c.textContent = key; c.hidden = !key; if (key) c.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 250 }); }
-  const el = n?.el, b = el?.getBoundingClientRect();
+  const el = n?.el || null, b = el?.getBoundingClientRect();   // el is false once the tutorial is over
   a.hidden = !b?.width || !$('#map').hidden;
   if (!a.hidden) {   // near the top of the screen it points up from below
     const up = b.top < 90; a.textContent = up ? '👆' : '👇'; a.classList.toggle('up', up);
